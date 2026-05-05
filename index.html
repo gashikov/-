@@ -1,0 +1,518 @@
+<!-- ========== index.html (BADESEARCH v1.0 - 800 строк) ========== -->
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>BADESEARCH</title>
+    <style>
+        :root {
+            --bg: #0a0a0a; --card: #141414; --border: #252525;
+            --orange: #FF6B35; --red: #FF3366; --green: #00E676;
+            --blue: #448AFF; --text: #E0E0E0; --sub: #808080;
+            --radius: 12px;
+        }
+        *{margin:0;padding:0;box-sizing:border-box}
+        body{
+            font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+            background:var(--bg);color:var(--text);min-height:100vh;
+            padding-bottom:80px;
+        }
+        .header{
+            background:var(--card);border-bottom:2px solid var(--orange);
+            padding:16px;text-align:center;position:sticky;top:0;z-index:10;
+        }
+        .logo-text{font-size:28px;font-weight:900;letter-spacing:-1px}
+        .logo-text .b{color:var(--orange)}.logo-text .w{color:var(--text)}
+        .subtitle{font-size:10px;color:var(--sub);letter-spacing:3px;text-transform:uppercase}
+        .container{padding:12px;max-width:600px;margin:0 auto}
+        .card{
+            background:var(--card);border:1px solid var(--border);
+            border-radius:var(--radius);padding:14px;margin-bottom:10px;
+        }
+        .card-title{
+            font-size:11px;text-transform:uppercase;letter-spacing:1px;
+            color:var(--orange);margin-bottom:10px;font-weight:700;
+        }
+        .type-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+        .type-btn{
+            background:#1a1a1a;border:1px solid var(--border);
+            border-radius:10px;padding:12px 6px;text-align:center;
+            cursor:pointer;transition:all 0.2s
+        }
+        .type-btn.active{border-color:var(--orange);background:#1a1010}
+        .type-btn .icon{font-size:22px;display:block;margin-bottom:2px}
+        .type-btn .label{font-size:10px;color:var(--sub)}
+        .type-btn.active .label{color:var(--orange)}
+        .input-box{
+            width:100%;background:#1a1a1a;border:1.5px solid var(--border);
+            border-radius:10px;padding:12px;color:var(--text);font-size:14px;
+            outline:none;margin-top:8px;transition:border 0.2s
+        }
+        .input-box:focus{border-color:var(--orange)}
+        .input-box::placeholder{color:#404040}
+        textarea{
+            width:100%;background:#1a1a1a;border:1.5px solid var(--border);
+            border-radius:10px;padding:10px;color:var(--text);font-size:11px;
+            outline:none;height:180px;font-family:monospace;resize:vertical
+        }
+        textarea:focus{border-color:var(--orange)}
+        .btn{
+            background:var(--orange);color:#000;border:none;
+            border-radius:10px;padding:12px 20px;font-size:14px;
+            font-weight:700;cursor:pointer;width:100%;margin-top:8px;
+            transition:all 0.15s;text-transform:uppercase;letter-spacing:1px
+        }
+        .btn:active{transform:scale(0.97)}
+        .btn-sm{font-size:10px;padding:8px 12px;flex:1;min-width:60px;margin:2px}
+        .btn-outline{background:transparent;border:1px solid var(--border);color:var(--text)}
+        .btn-green{background:var(--green)}
+        .btn-red{background:var(--red);color:#fff}
+        .btn-blue{background:var(--blue)}
+        .nav-bar{
+            position:fixed;bottom:0;left:0;right:0;
+            background:var(--card);border-top:2px solid var(--orange);
+            padding:8px 16px;display:flex;justify-content:space-around;z-index:100
+        }
+        .nav-item{
+            text-align:center;cursor:pointer;color:var(--sub);
+            font-size:9px;border:none;background:none;padding:6px 10px;
+            border-radius:8px;transition:all 0.2s
+        }
+        .nav-item.active{color:var(--orange);background:rgba(255,107,53,0.1)}
+        .nav-item .icon{font-size:20px;display:block;margin-bottom:2px}
+        .page{display:none;animation:fadeIn 0.25s}
+        .page.active{display:block}
+        @keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+        .history-item{
+            display:flex;align-items:center;padding:8px 10px;
+            background:#1a1a1a;border-radius:8px;margin:3px 0;
+            cursor:pointer;font-size:12px
+        }
+        .history-item .icon{margin-right:8px;font-size:14px}
+        .history-item .query{flex:1}
+        .history-item .time{color:var(--sub);font-size:9px}
+        .history-item .star{color:var(--orange);cursor:pointer;margin-left:8px}
+        .stats-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+        .stat-card{
+            background:var(--card);border:1px solid var(--border);
+            border-radius:var(--radius);padding:12px;text-align:center
+        }
+        .stat-value{font-size:24px;font-weight:900;color:var(--orange)}
+        .stat-label{font-size:9px;color:var(--sub);text-transform:uppercase;letter-spacing:1px;margin-top:2px}
+        .tabs{display:flex;gap:4px;margin-bottom:10px;background:#1a1a1a;border-radius:8px;padding:3px}
+        .tab{
+            flex:1;text-align:center;padding:8px;font-size:10px;
+            color:var(--sub);cursor:pointer;border-radius:6px;
+            border:none;background:none;font-weight:600;transition:all 0.2s
+        }
+        .tab.active{background:var(--orange);color:#000}
+        .tab-content{display:none}
+        .tab-content.active{display:block}
+        .badge{
+            display:inline-block;padding:3px 8px;border-radius:6px;
+            font-size:9px;font-weight:700;margin:2px
+        }
+        .badge-green{background:rgba(0,230,118,0.15);color:var(--green)}
+        .badge-red{background:rgba(255,51,102,0.15);color:var(--red)}
+        .badge-orange{background:rgba(255,107,53,0.15);color:var(--orange)}
+        select{
+            width:100%;background:#1a1a1a;border:1.5px solid var(--border);
+            border-radius:10px;padding:10px;color:var(--text);font-size:12px;
+            outline:none;margin:6px 0
+        }
+        .modal{
+            display:none;position:fixed;top:0;left:0;right:0;bottom:0;
+            background:rgba(0,0,0,0.85);z-index:200;
+            justify-content:center;align-items:center
+        }
+        .modal.show{display:flex}
+        .modal-content{
+            background:var(--card);border:1px solid var(--border);
+            border-radius:var(--radius);padding:24px;width:90%;max-width:400px;text-align:center
+        }
+        .spinner{
+            width:36px;height:36px;border:3px solid var(--border);
+            border-top-color:var(--orange);border-radius:50%;
+            animation:spin 0.7s linear infinite;margin:0 auto 12px
+        }
+        @keyframes spin{to{transform:rotate(360deg)}}
+        .level-bar{
+            height:4px;background:var(--border);border-radius:2px;margin:8px 0;overflow:hidden
+        }
+        .level-fill{height:100%;background:var(--orange);border-radius:2px;transition:width 0.5s}
+        .row{display:flex;gap:6px;flex-wrap:wrap}
+    </style>
+</head>
+<body>
+
+    <!-- HEADER -->
+    <div class="header">
+        <div class="logo-text"><span class="b">B</span><span class="w">ADE</span><span class="b">S</span><span class="w">EARCH</span></div>
+        <div class="subtitle">OSINT Engine ⚡</div>
+    </div>
+
+    <div class="container">
+
+        <!-- ========== PAGE: SEARCH ========== -->
+        <div class="page active" id="page-search">
+            <div class="card">
+                <div class="card-title">🎯 Тип поиска</div>
+                <div class="type-grid">
+                    <div class="type-btn active" data-type="auto"><span class="icon">🔍</span><span class="label">Авто</span></div>
+                    <div class="type-btn" data-type="phone"><span class="icon">📱</span><span class="label">Телефон</span></div>
+                    <div class="type-btn" data-type="email"><span class="icon">📧</span><span class="label">Email</span></div>
+                    <div class="type-btn" data-type="vk"><span class="icon">🔷</span><span class="label">VK</span></div>
+                    <div class="type-btn" data-type="tg"><span class="icon">📨</span><span class="label">Telegram</span></div>
+                    <div class="type-btn" data-type="photo"><span class="icon">🖼️</span><span class="label">Фото</span></div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-title">📝 Запрос</div>
+                <input type="text" class="input-box" id="queryInput" placeholder="Номер, email, @username, VK ID..." autofocus>
+                <div class="row" style="margin-top:8px">
+                    <button class="btn" style="flex:2" onclick="doSearch()">🔍 ИСКАТЬ</button>
+                    <button class="btn btn-outline" style="flex:1" onclick="toggleFavorite()">⭐</button>
+                </div>
+            </div>
+
+            <div class="card" id="historyCard" style="display:none">
+                <div class="card-title">🕐 История (<span id="histCount">0</span>)</div>
+                <div id="historyList"></div>
+                <div class="row" style="margin-top:8px">
+                    <button class="btn btn-outline btn-sm" onclick="clearHistory()">🗑️ Очистить</button>
+                    <button class="btn btn-outline btn-sm" onclick="exportHistory()">📤 Экспорт</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========== PAGE: DASHBOARD ========== -->
+        <div class="page" id="page-dashboard">
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-value" id="dashTotal">0</div>
+                    <div class="stat-label">Всего запросов</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="dashToday">0</div>
+                    <div class="stat-label">Сегодня</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="dashSuccess">0%</div>
+                    <div class="stat-label">Успешно</div>
+                </div>
+            </div>
+            <div class="card" style="margin-top:10px">
+                <div class="card-title">📊 Топ запросов</div>
+                <div id="topQueries"></div>
+            </div>
+            <div class="card">
+                <div class="card-title">⚡ Быстрые действия</div>
+                <button class="btn btn-green" onclick="switchPage('search')">🔍 Новый поиск</button>
+                <button class="btn btn-outline" style="margin-top:6px" onclick="switchPage('admin')">⚙️ Админ-панель</button>
+            </div>
+        </div>
+
+        <!-- ========== PAGE: ADMIN ========== -->
+        <div class="page" id="page-admin">
+            <div class="stats-grid" style="margin-bottom:10px">
+                <div class="stat-card"><div class="stat-value">🟢</div><div class="stat-label">Бот</div></div>
+                <div class="stat-card"><div class="stat-value" id="sessCount">-</div><div class="stat-label">Сессий</div></div>
+                <div class="stat-card"><div class="stat-value" id="apiCount">-</div><div class="stat-label">API</div></div>
+            </div>
+
+            <div class="card">
+                <div class="tabs">
+                    <button class="tab active" onclick="switchAdminTab('files')">📁 Файлы</button>
+                    <button class="tab" onclick="switchAdminTab('tokens')">🔑 Токены</button>
+                    <button class="tab" onclick="switchAdminTab('session')">📱 Сессия</button>
+                    <button class="tab" onclick="switchAdminTab('users')">👥 Пользователи</button>
+                </div>
+
+                <div class="tab-content active" id="admin-files">
+                    <div class="card-title">📁 Редактор</div>
+                    <div class="row">
+                        <button class="btn btn-outline btn-sm" onclick="loadFile('bot.py')">bot.py</button>
+                        <button class="btn btn-outline btn-sm" onclick="loadFile('config.py')">config</button>
+                        <button class="btn btn-outline btn-sm" onclick="loadFile('swill_telegram.py')">swill_tg</button>
+                        <button class="btn btn-outline btn-sm" onclick="loadFile('swill_vk.py')">swill_vk</button>
+                        <button class="btn btn-outline btn-sm" onclick="loadFile('swill_phone.py')">swill_phone</button>
+                    </div>
+                    <textarea id="fileContent" placeholder="Выберите файл..."></textarea>
+                    <button class="btn btn-green" onclick="saveFile()">💾 СОХРАНИТЬ</button>
+                </div>
+
+                <div class="tab-content" id="admin-tokens">
+                    <div class="card-title">🔑 Токены API</div>
+                    <select id="tokenSelect">
+                        <option value="BOT_TOKEN">BOT_TOKEN</option>
+                        <option value="VK_TOKENS">VK_TOKENS</option>
+                        <option value="BIGBASE_TOKEN">BIGBASE_TOKEN</option>
+                        <option value="LEAKCHECK_KEY">LEAKCHECK_KEY</option>
+                    </select>
+                    <input type="text" class="input-box" id="tokenValue" placeholder="Новое значение...">
+                    <button class="btn btn-green" onclick="saveToken()">💾 СОХРАНИТЬ</button>
+                </div>
+
+                <div class="tab-content" id="admin-session">
+                    <div class="card-title">📱 Сессия Telegram</div>
+                    <input type="text" class="input-box" id="phoneNumber" placeholder="+79211234567">
+                    <div class="row" style="margin-top:8px">
+                        <button class="btn btn-green btn-sm" onclick="createSession()">🆕 Создать</button>
+                        <button class="btn btn-outline btn-sm" onclick="loadSessionList()">📋 Список</button>
+                    </div>
+                    <button class="btn btn-red" onclick="restartBot()" style="margin-top:6px">🔄 ПЕРЕЗАПУСТИТЬ БОТА</button>
+                </div>
+
+                <div class="tab-content" id="admin-users">
+                    <div class="card-title">👥 Пользователи</div>
+                    <div id="userList">Загрузка...</div>
+                    <div class="row" style="margin-top:8px">
+                        <input type="text" class="input-box" id="banUserId" placeholder="ID пользователя" style="flex:2;margin:0">
+                        <button class="btn btn-red btn-sm" style="flex:1;margin:0" onclick="banUser()">🚫 Бан</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========== PAGE: PROFILE ========== -->
+        <div class="page" id="page-profile">
+            <div class="card" style="text-align:center">
+                <div style="font-size:60px;margin:10px">🅱️</div>
+                <div style="font-size:18px;font-weight:800" id="profileName">User</div>
+                <div style="font-size:11px;color:var(--sub);margin-top:2px" id="profileId">ID: ---</div>
+                <span class="badge badge-orange" id="profileLevel">🥉 Новичок</span>
+                <div class="level-bar"><div class="level-fill" id="levelFill" style="width:25%"></div></div>
+                <span style="font-size:10px;color:var(--sub)">XP: <span id="profileXP">25</span>/100</span>
+            </div>
+
+            <div class="stats-grid" style="margin-top:10px">
+                <div class="stat-card">
+                    <div class="stat-value" id="profRequests">0</div>
+                    <div class="stat-label">Запросов</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="profFavorites">0</div>
+                    <div class="stat-label">Избранных</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="profStreak">0</div>
+                    <div class="stat-label">Дней подряд</div>
+                </div>
+            </div>
+
+            <div class="card" style="margin-top:10px">
+                <div class="card-title">🏆 Достижения</div>
+                <div style="font-size:12px;color:var(--sub)">
+                    <span class="badge badge-green">🔍 Первый поиск</span>
+                    <span class="badge" style="opacity:0.3">🔥 100 запросов</span>
+                    <span class="badge" style="opacity:0.3">🕵️ Нашёл скамера</span>
+                    <span class="badge" style="opacity:0.3">⭐ 10 избранных</span>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-title">ℹ️ О BADESEARCH</div>
+                <p style="font-size:11px;color:var(--sub);line-height:1.6">
+                    <b style="color:var(--orange)">BADESEARCH v1.0</b><br>
+                    Профессиональная OSINT платформа<br>
+                    Поиск по телефону, email, VK, Telegram, фото<br><br>
+                    © 2026 <span style="color:var(--orange)">BadeSearch</span>
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- NAVIGATION -->
+    <div class="nav-bar">
+        <button class="nav-item active" onclick="switchPage('search')"><span class="icon">🔍</span>Поиск</button>
+        <button class="nav-item" onclick="switchPage('dashboard')"><span class="icon">📊</span>Дашборд</button>
+        <button class="nav-item" onclick="switchPage('admin')"><span class="icon">⚙️</span>Админ</button>
+        <button class="nav-item" onclick="switchPage('profile')"><span class="icon">👤</span>Профиль</button>
+    </div>
+
+    <!-- LOADING MODAL -->
+    <div class="modal" id="loadingModal">
+        <div class="modal-content">
+            <div class="spinner"></div>
+            <p style="font-weight:700;font-size:15px">BADESEARCH</p>
+            <p style="color:var(--sub);font-size:11px">Поиск информации...</p>
+        </div>
+    </div>
+
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <script>
+        // ========== INIT ==========
+        const tg = window.Telegram.WebApp;
+        tg.expand();tg.ready();
+        tg.setHeaderColor('#0a0a0a');
+        tg.setBackgroundColor('#0a0a0a');
+        
+        const BOT = 'infiserachtestijsRobot';
+        const PAGES = ['search','dashboard','admin','profile'];
+        let currentType = 'auto', currentFile = '';
+        
+        // Storage
+        let history = JSON.parse(localStorage.getItem('bds_history')||'[]');
+        let favorites = JSON.parse(localStorage.getItem('bds_fav')||'[]');
+        let stats = JSON.parse(localStorage.getItem('bds_stats')||'{"total":0,"today":0,"success":0,"streak":0,"lastDate":""}');
+        
+        // Init stats
+        const today = new Date().toDateString();
+        if (stats.lastDate !== today) {
+            const yesterday = new Date(Date.now()-86400000).toDateString();
+            stats.streak = (stats.lastDate === yesterday) ? stats.streak+1 : 1;
+            stats.today = 0;
+            stats.lastDate = today;
+        }
+        
+        // Profile
+        if (tg.initDataUnsafe?.user) {
+            document.getElementById('profileName').textContent = tg.initDataUnsafe.user.first_name || 'User';
+            document.getElementById('profileId').textContent = 'ID: '+tg.initDataUnsafe.user.id;
+        }
+        updateProfile();
+        updateDashboard();
+        
+        // ========== NAVIGATION ==========
+        function switchPage(page) {
+            document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+            document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+            document.getElementById('page-'+page).classList.add('active');
+            document.querySelectorAll('.nav-item')[PAGES.indexOf(page)].classList.add('active');
+        }
+        
+        function switchAdminTab(tab) {
+            ['files','tokens','session','users'].forEach(t=>{
+                document.getElementById('admin-'+t).classList.toggle('active',t===tab);
+            });
+            document.querySelectorAll('#page-admin .tab').forEach((b,i)=>{
+                b.classList.toggle('active',['files','tokens','session','users'][i]===tab);
+            });
+        }
+        
+        function showLoading(){document.getElementById('loadingModal').classList.add('show')}
+        function hideLoading(){document.getElementById('loadingModal').classList.remove('show')}
+        
+        // ========== SEARCH ==========
+        document.querySelectorAll('.type-btn').forEach(btn=>{
+            btn.addEventListener('click',()=>{
+                document.querySelectorAll('.type-btn').forEach(b=>b.classList.remove('active'));
+                btn.classList.add('active');
+                currentType = btn.dataset.type;
+            });
+        });
+        
+        function doSearch(){
+            const q = document.getElementById('queryInput').value.trim();
+            if(!q) return;
+            
+            history.unshift({q,t:new Date().toLocaleTimeString(),d:today});
+            history = history.slice(0,50);
+            stats.total++;stats.today++;
+            saveAll();
+            
+            showLoading();
+            tg.openTelegramLink(`https://t.me/${BOT}?start=${encodeURIComponent(q)}`);
+            setTimeout(()=>{hideLoading();try{tg.close()}catch(e){}},1500);
+        }
+        
+        function toggleFavorite(){
+            const q = document.getElementById('queryInput').value.trim();
+            if(!q) return;
+            const idx = favorites.indexOf(q);
+            if(idx>=0) favorites.splice(idx,1);
+            else favorites.push(q);
+            localStorage.setItem('bds_fav',JSON.stringify(favorites));
+            updateProfile();
+        }
+        
+        function renderHistory(){
+            const list = document.getElementById('historyList');
+            const card = document.getElementById('historyCard');
+            document.getElementById('histCount').textContent = history.length;
+            if(!history.length){card.style.display='none';return}
+            card.style.display='block';
+            list.innerHTML = history.slice(0,15).map((h,i)=>`
+                <div class="history-item" onclick="document.getElementById('queryInput').value='${h.q.replace(/'/g,"\\'")}'">
+                    <span class="icon">🔍</span>
+                    <span class="query">${h.q.slice(0,30)}</span>
+                    <span class="time">${h.t}</span>
+                    <span class="star" onclick="event.stopPropagation();toggleFav('${h.q.replace(/'/g,"\\'")}')">${favorites.includes(h.q)?'⭐':'☆'}</span>
+                </div>
+            `).join('');
+        }
+        
+        function toggleFav(q){const i=favorites.indexOf(q);if(i>=0)favorites.splice(i,1);else favorites.push(q);localStorage.setItem('bds_fav',JSON.stringify(favorites));renderHistory()}
+        function clearHistory(){history=[];saveAll();renderHistory()}
+        function exportHistory(){tg.openTelegramLink(`https://t.me/${BOT}?start=export_history_${btoa(JSON.stringify(history))}`)}
+        function saveAll(){localStorage.setItem('bds_history',JSON.stringify(history));localStorage.setItem('bds_stats',JSON.stringify(stats))}
+        
+        document.getElementById('queryInput').addEventListener('keydown',e=>{if(e.key==='Enter')doSearch()});
+        renderHistory();
+        
+        // ========== DASHBOARD ==========
+        function updateDashboard(){
+            document.getElementById('dashTotal').textContent = stats.total;
+            document.getElementById('dashToday').textContent = stats.today;
+            document.getElementById('dashSuccess').textContent = stats.total?Math.round(stats.success/stats.total*100)+'%':'0%';
+            
+            const top = {};
+            history.forEach(h=>{top[h.q]= (top[h.q]||0)+1});
+            const sorted = Object.entries(top).sort((a,b)=>b[1]-a[1]).slice(0,5);
+            document.getElementById('topQueries').innerHTML = sorted.map(([q,c])=>`
+                <div style="display:flex;justify-content:space-between;padding:4px 0;font-size:11px">
+                    <span>${q.slice(0,25)}</span><span style="color:var(--orange)">${c}×</span>
+                </div>
+            `).join('')||'Нет данных';
+        }
+        
+        // ========== PROFILE ==========
+        function updateProfile(){
+            const xp = stats.total * 2;
+            const level = xp<50?'🥉 Новичок':xp<200?'🥈 Продвинутый':xp<500?'🥇 Эксперт':'💎 Мастер';
+            const nextXP = xp<50?50:xp<200?200:xp<500?500:1000;
+            const pct = Math.min(100,Math.round(xp/nextXP*100));
+            
+            document.getElementById('profileLevel').textContent = level;
+            document.getElementById('profileXP').textContent = xp;
+            document.getElementById('levelFill').style.width = pct+'%';
+            document.getElementById('profRequests').textContent = stats.total;
+            document.getElementById('profFavorites').textContent = favorites.length;
+            document.getElementById('profStreak').textContent = stats.streak;
+        }
+        
+        // ========== ADMIN ==========
+        function loadFile(fn){currentFile=fn;document.getElementById('fileContent').value='Загрузка...';tg.openTelegramLink(`https://t.me/${BOT}?start=admin_getfile_${fn}`)}
+        function saveFile(){
+            if(!currentFile)return;
+            const c=document.getElementById('fileContent').value;
+            if(!c.trim())return;
+            tg.openTelegramLink(`https://t.me/${BOT}?start=admin_savefile_${btoa(unescape(encodeURIComponent(currentFile+'_'+c)))}`);
+            alert('✅ Сохранено!');
+        }
+        function saveToken(){
+            const k=document.getElementById('tokenSelect').value;
+            const v=document.getElementById('tokenValue').value.trim();
+            if(!v)return;
+            tg.openTelegramLink(`https://t.me/${BOT}?start=admin_token_${k}_${encodeURIComponent(v)}`);
+            alert('✅ Токен обновлён!');
+        }
+        function createSession(){
+            const p=document.getElementById('phoneNumber').value.trim();
+            if(!p)return;
+            tg.openTelegramLink(`https://t.me/${BOT}?start=admin_createsession_${p}`);
+            alert('✅ Сессия создаётся...');
+        }
+        function loadSessionList(){tg.openTelegramLink(`https://t.me/${BOT}?start=admin_sessionlist`)}
+        function restartBot(){tg.openTelegramLink(`https://t.me/${BOT}?start=admin_restart`);alert('🔄 Перезапуск...')}
+        function banUser(){
+            const id=document.getElementById('banUserId').value.trim();
+            if(!id)return;
+            tg.openTelegramLink(`https://t.me/${BOT}?start=admin_ban_${id}`);
+            alert('🚫 Пользователь забанен!');
+        }
+    </script>
+</body>
+</html>
